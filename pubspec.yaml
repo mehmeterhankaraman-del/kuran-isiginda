@@ -1,0 +1,46 @@
+name: kuran_isiginda
+description: "Kur'an Işığında — Reklamsız, çevrimdışı Kur'an okuma, 7 meal, sesli dinleme, Elif-Bâ ve şeffaf ayet widget uygulaması."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
+  just_audio: ^0.9.42
+  audio_service: ^0.18.15
+  audio_session: ^0.1.23
+  dio: ^5.7.0
+  home_widget: ^0.7.0
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/db/kuran_isiginda.db
+    - assets/db/schema.sql
+    - assets/data/elifba_tecvid.json
+    - assets/icon/app_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#0E4D34"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
