@@ -16,6 +16,18 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Dart tırnak ve metin düzeltmeleri
+        script: |
+          python3 - << 'PY'
+          from pathlib import Path
+          for p in Path('lib').rglob('*.dart'):
+              s = p.read_text(encoding='utf-8')
+              s = s.replace("'Sadece doğrulanmış Kur'an ayetleri gösterilir.'", '"Sadece doğrulanmış Kur\'an ayetleri gösterilir."')
+              s = s.replace("'Günlük Kur'an Ayeti'", '"Günlük Kur\'an Ayeti"')
+              s = s.replace("'Sadece Kur'an ayetleri içeren günlük hatırlatıcı'", '"Sadece Kur\'an ayetleri içeren günlük hatırlatıcı"')
+              s = s.replace(r'\$', '$')
+              p.write_text(s, encoding='utf-8')
+          PY
       - name: Flutter iOS proje dosyalarını oluştur
         script: |
           mkdir -p /tmp/custom_ios
