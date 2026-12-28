@@ -22,6 +22,8 @@ workflows:
           if [ ! -d "ios/Runner.xcodeproj" ]; then
             flutter create --platforms=ios --org com.kuranisiginda --project-name kuran_isiginda .
           fi
+          sed -i '' 's/com\.kuranisiginda\.kuranIsiginda/com.kuranisiginda.app/g' ios/Runner.xcodeproj/project.pbxproj
+          grep "PRODUCT_BUNDLE_IDENTIFIER" ios/Runner.xcodeproj/project.pbxproj
       - name: Get Flutter packages
         script: |
           flutter pub get
