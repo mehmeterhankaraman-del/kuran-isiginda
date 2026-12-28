@@ -1,59 +1,44 @@
 workflows:
-  ios-testflight:
-    name: Kur'an Isiginda iOS TestFlight
+  ios-testflight-v2:
+    name: Kuran Isiginda v2.0.0 iOS
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: kuran_isiginda_asc
+      app_store_connect: KuranIsigindaASC
     environment:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.kuranisiginda.app
       vars:
-        APP_ID: 6852819434
-        BUNDLE_ID: "com.kuranisiginda.app"
-        APP_GROUP: "group.com.kuranisiginda.shared"
+        APP_STORE_APPLE_ID: 6852819434
       flutter: stable
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Ensure iOS platform files exist
-        script: |
-          if [ ! -d "ios/Runner.xcodeproj" ]; then
-            flutter create --platforms=ios --org com.kuranisiginda --project-name kuran_isiginda .
-          fi
-          sed -i '' 's/com\.kuranisiginda\.kuranIsiginda/com.kuranisiginda.app/g' ios/Runner.xcodeproj/project.pbxproj
-          grep "PRODUCT_BUNDLE_IDENTIFIER" ios/Runner.xcodeproj/project.pbxproj
-      - name: Get Flutter packages
-        script: |
-          flutter pub get
-      - name: Install CocoaPods dependencies
+      - name: Ensure iOS project structure & Podfile exist
         script: |
           if [ ! -f "ios/Podfile" ]; then
-            flutter build ios --release --no-codesign --config-only || true
+            flutter create . --platforms=ios --org com.kuranisiginda
           fi
-          if [ -f "ios/Podfile" ]; then
-            cd ios && pod install
-          fi
+      - name: Install Flutter dependencies
+        script: flutter pub get
+      - name: Run automated unit & smoke tests
+        script: flutter test
+      - name: Install CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
       - name: Set up code signing settings on Xcode project
-        script: |
-          xcode-project use-profiles
-      - name: Increment build number
-        script: |
-          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_ID" || echo 0)
-          echo "Latest TestFlight build number: $LATEST_BUILD_NUMBER"
-          cd ios && agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
-      - name: Build IPA for distribution
+        script: xcode-project use-profiles
+      - name: Build IPA for App Store / TestFlight
         script: |
           flutter build ipa --release \
+            --build-name=2.0.0 \
+            --build-number=$(($PROJECT_BUILD_NUMBER + 1)) \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-      - flutter_drive.log
     publishing:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-        beta_groups:
-          - Internal Testers
