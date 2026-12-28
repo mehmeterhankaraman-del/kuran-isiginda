@@ -19,7 +19,7 @@ workflows:
     scripts:
       - name: Ensure iOS platform files exist
         script: |
-          if [ ! -d "ios" ]; then
+          if [ ! -d "ios/Runner.xcodeproj" ]; then
             flutter create --platforms=ios --org com.kuranisiginda --project-name kuran_isiginda .
           fi
       - name: Get Flutter packages
@@ -27,7 +27,12 @@ workflows:
           flutter pub get
       - name: Install CocoaPods dependencies
         script: |
-          cd ios && pod install
+          if [ ! -f "ios/Podfile" ]; then
+            flutter build ios --release --no-codesign --config-only || true
+          fi
+          if [ -f "ios/Podfile" ]; then
+            cd ios && pod install
+          fi
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles
@@ -35,7 +40,7 @@ workflows:
         script: |
           LATEST_BUILD_NUMBER=$(app-store-connect get-latest-testflight-build-number "$APP_ID" || echo 0)
           echo "Latest TestFlight build number: $LATEST_BUILD_NUMBER"
-          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+          cd ios && agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
       - name: Build IPA for distribution
         script: |
           flutter build ipa --release \
